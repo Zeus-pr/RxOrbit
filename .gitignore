@@ -21,3 +21,6 @@ playwright-report
 .cache/
 # Tool logs (e.g. tailwindcss-<pid>.log)
 *.log
+
+annnimate-starter-pack/
+**/preview.mp4
