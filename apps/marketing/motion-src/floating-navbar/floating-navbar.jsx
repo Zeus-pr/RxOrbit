@@ -44,21 +44,24 @@ const DEFAULT_LINKS = [
   { label: 'Shop', href: '#' },
 ];
 
-const FloatingNavbar = forwardRef(function FloatingNavbar({
-  className = '',
-  threshold = 80,
-  duration = 0.42,
-  ease = 'annnimate',
-  mode = 'toggle',
-  offset = 12,
-  mark = 'K',
-  wordmark = 'Kinetic',
-  links = DEFAULT_LINKS,
-  ctaLabel = 'Contact',
-  ctaHref = '#',
-  hideStartRef = null,
-  hideStart = null,
-}, ref) {
+const FloatingNavbar = forwardRef(function FloatingNavbar(
+  {
+    className = '',
+    threshold = 80,
+    duration = 0.42,
+    ease = 'annnimate',
+    mode = 'toggle',
+    offset = 12,
+    mark = 'K',
+    wordmark = 'Kinetic',
+    links = DEFAULT_LINKS,
+    ctaLabel = 'Contact',
+    ctaHref = '#',
+    hideStartRef = null,
+    hideStart = null,
+  },
+  ref,
+) {
   const headerRef = useRef(null);
   const bgRef = useRef(null);
   const navRef = useRef(null);
@@ -73,12 +76,16 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
   const keep = mark && wordmark.indexOf(mark) === 0 ? mark : wordmark.charAt(0);
   const rest = wordmark.slice(keep.length);
 
-  useImperativeHandle(ref, () => ({
-    dock: () => apiRef.current && apiRef.current.dock(),
-    undock: () => apiRef.current && apiRef.current.undock(),
-    refresh: () => apiRef.current && apiRef.current.refresh(),
-    demo: () => (apiRef.current ? apiRef.current.demo() : null),
-  }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      dock: () => apiRef.current && apiRef.current.dock(),
+      undock: () => apiRef.current && apiRef.current.undock(),
+      refresh: () => apiRef.current && apiRef.current.refresh(),
+      demo: () => (apiRef.current ? apiRef.current.demo() : null),
+    }),
+    [],
+  );
 
   useGSAP(
     () => {
@@ -161,47 +168,84 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
       function dockSpecs() {
         const specs = [
           {
-            target: bg, at: 0, dur: duration,
-            label: 'Edges close into a pill', back: 'Edges open back to full width',
-            from: { '--fnb-ct': '0px', '--fnb-cx': '0px', '--fnb-cb': geo.restBottom + 'px', '--fnb-cr': '0px' },
-            to: { '--fnb-ct': geo.clipTop + 'px', '--fnb-cx': geo.clipX + 'px', '--fnb-cb': geo.clipBottom + 'px', '--fnb-cr': geo.radius + 'px' },
+            target: bg,
+            at: 0,
+            dur: duration,
+            label: 'Edges close into a pill',
+            back: 'Edges open back to full width',
+            from: {
+              '--fnb-ct': '0px',
+              '--fnb-cx': '0px',
+              '--fnb-cb': geo.restBottom + 'px',
+              '--fnb-cr': '0px',
+            },
+            to: {
+              '--fnb-ct': geo.clipTop + 'px',
+              '--fnb-cx': geo.clipX + 'px',
+              '--fnb-cb': geo.clipBottom + 'px',
+              '--fnb-cr': geo.radius + 'px',
+            },
           },
           {
-            target: bg, at: 0, dur: duration,
-            label: 'Frosted glass fades in', back: 'Glass clears',
-            from: glassVars(0), to: glassVars(1),
+            target: bg,
+            at: 0,
+            dur: duration,
+            label: 'Frosted glass fades in',
+            back: 'Glass clears',
+            from: glassVars(0),
+            to: glassVars(1),
           },
           {
-            target: logo, at: CONTENT_LAG, dur: duration,
-            label: 'Wordmark rides the left edge', back: 'Wordmark rides back out',
-            from: { x: 0 }, to: { x: geo.dx[0] },
+            target: logo,
+            at: CONTENT_LAG,
+            dur: duration,
+            label: 'Wordmark rides the left edge',
+            back: 'Wordmark rides back out',
+            from: { x: 0 },
+            to: { x: geo.dx[0] },
           },
         ];
         if (tailInner) {
           specs.push({
-            target: tailInner, at: CONTENT_LAG, dur: duration * FOLD_SCALE,
-            label: 'Wordmark folds into its mark', back: 'Wordmark unfolds',
-            from: { xPercent: 0, opacity: 1 }, to: { xPercent: -100, opacity: 0 },
+            target: tailInner,
+            at: CONTENT_LAG,
+            dur: duration * FOLD_SCALE,
+            label: 'Wordmark folds into its mark',
+            back: 'Wordmark unfolds',
+            from: { xPercent: 0, opacity: 1 },
+            to: { xPercent: -100, opacity: 0 },
           });
         }
         if (linkEls.length) {
           specs.push({
-            target: linkEls, at: CONTENT_LAG, dur: duration,
-            label: 'Links tighten toward the center', back: 'Links spread back out',
-            from: { x: 0 }, to: { x: (i) => geo.dx[1 + i] },
+            target: linkEls,
+            at: CONTENT_LAG,
+            dur: duration,
+            label: 'Links tighten toward the center',
+            back: 'Links spread back out',
+            from: { x: 0 },
+            to: { x: (i) => geo.dx[1 + i] },
           });
         }
         specs.push(
           {
-            target: cta, at: CONTENT_LAG, dur: duration,
-            label: 'Contact rides the right edge', back: 'Contact rides back out',
-            from: { x: 0 }, to: { x: geo.dx[items.length - 1] },
+            target: cta,
+            at: CONTENT_LAG,
+            dur: duration,
+            label: 'Contact rides the right edge',
+            back: 'Contact rides back out',
+            from: { x: 0 },
+            to: { x: geo.dx[items.length - 1] },
           },
           {
-            target: nav, at: CONTENT_LAG, dur: duration * LIFT_SCALE,
-            label: 'Row lifts into the pill', back: 'Row settles back down',
-            from: { y: 0 }, to: { y: geo.dy },
-          }
+            target: nav,
+            at: CONTENT_LAG,
+            dur: duration * LIFT_SCALE,
+            label: 'Row lifts into the pill',
+            back: 'Row settles back down',
+            from: { y: 0 },
+            to: { y: geo.dy },
+          },
         );
         return specs;
       }
@@ -254,10 +298,14 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
       function swapReduced(p) {
         tl.pause().progress(p);
         if (rmFade) rmFade.kill();
-        rmFade = gsap.fromTo(bg, glassVars(1 - p), Object.assign(glassVars(p), {
-          duration: RM_FADE,
-          ease: 'power1.out',
-        }));
+        rmFade = gsap.fromTo(
+          bg,
+          glassVars(1 - p),
+          Object.assign(glassVars(p), {
+            duration: RM_FADE,
+            ease: 'power1.out',
+          }),
+        );
       }
 
       function dock() {
@@ -378,19 +426,24 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
       // The rebuild is deferred a frame so the trigger is not owned (and later
       // reverted) by the matchMedia context.
       const mm = gsap.matchMedia();
-      mm.add({
-        reduce: '(prefers-reduced-motion: reduce)',
-        motion: '(prefers-reduced-motion: no-preference)',
-      }, (ctx) => {
-        reducedMotion = !!ctx.conditions.reduce;
-        if (isReady) rafId = requestAnimationFrame(setup);
-      });
+      mm.add(
+        {
+          reduce: '(prefers-reduced-motion: reduce)',
+          motion: '(prefers-reduced-motion: no-preference)',
+        },
+        (ctx) => {
+          reducedMotion = !!ctx.conditions.reduce;
+          if (isReady) rafId = requestAnimationFrame(setup);
+        },
+      );
 
       // first build once the motion preference is known
       setup();
       isReady = true;
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => { setup(); });
+        document.fonts.ready.then(() => {
+          setup();
+        });
       }
 
       apiRef.current = {
@@ -428,7 +481,7 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
       scope: headerRef,
       dependencies: [threshold, duration, ease, mode, offset, mark, wordmark, links.length],
       revertOnUpdate: true,
-    }
+    },
   );
 
   // Past the hide-start section the header hides on scroll down and comes
@@ -443,8 +496,12 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
         trigger: section,
         start: 'top top',
         end: 'max',
-        onUpdate: (self) => { header.classList.toggle(HIDDEN_CLASS, self.direction === 1); },
-        onLeaveBack: () => { header.classList.remove(HIDDEN_CLASS); },
+        onUpdate: (self) => {
+          header.classList.toggle(HIDDEN_CLASS, self.direction === 1);
+        },
+        onLeaveBack: () => {
+          header.classList.remove(HIDDEN_CLASS);
+        },
       });
 
       return () => {
@@ -452,7 +509,7 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
         header.classList.remove(HIDDEN_CLASS);
       };
     },
-    { scope: headerRef, dependencies: [hideStart, hideStartRef], revertOnUpdate: true }
+    { scope: headerRef, dependencies: [hideStart, hideStartRef], revertOnUpdate: true },
   );
 
   return (
@@ -475,7 +532,9 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
             <span className="fnb_logo_mark">{keep}</span>
             {rest ? (
               <span className="fnb_logo_tail">
-                <span ref={tailInnerRef} className="fnb_logo_tail_inner">{rest}</span>
+                <span ref={tailInnerRef} className="fnb_logo_tail_inner">
+                  {rest}
+                </span>
               </span>
             ) : null}
           </span>
@@ -485,7 +544,9 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
           {links.map((link, i) => (
             <li key={link.label} className="fnb_links_item">
               <a
-                ref={(el) => { linkRefs.current[i] = el; }}
+                ref={(el) => {
+                  linkRefs.current[i] = el;
+                }}
                 className="fnb_link"
                 data-anm-fnb-link
                 href={link.href || '#'}
@@ -496,7 +557,9 @@ const FloatingNavbar = forwardRef(function FloatingNavbar({
           ))}
         </ul>
 
-        <a ref={ctaRef} className="fnb_cta" data-anm-fnb-cta href={ctaHref}>{ctaLabel}</a>
+        <a ref={ctaRef} className="fnb_cta" data-anm-fnb-cta href={ctaHref}>
+          {ctaLabel}
+        </a>
       </nav>
     </header>
   );

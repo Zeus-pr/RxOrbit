@@ -31,7 +31,10 @@ export default function FloatingNavbarDemo() {
       </section>
 
       <section ref={bodyRef} className="fnb_body" data-anm-fnb-hide-start>
-        <p className="fnb_text">Built for the early miles and the last ones. Every pair is tested on the same loop, in every weather.</p>
+        <p className="fnb_text">
+          Built for the early miles and the last ones. Every pair is tested on the same loop, in
+          every weather.
+        </p>
 
         <figure className="fnb_media fnb_media_wide">
           <img

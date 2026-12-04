@@ -207,7 +207,11 @@
 .fnb_page {
   position: relative;
   width: 100%;
-  font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    'Switzer',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 

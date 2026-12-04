@@ -61,7 +61,10 @@
   --stk-c: 0;
   width: 100%;
   height: 100%;
-  clip-path: inset(calc(var(--stk-c) * var(--stk-shrink) * 10%) calc(var(--stk-c) * var(--stk-shrink) * 10%) calc(var(--stk-c) * var(--stk-shrink) * 30%) round var(--stk-radius));
+  clip-path: inset(
+    calc(var(--stk-c) * var(--stk-shrink) * 10%) calc(var(--stk-c) * var(--stk-shrink) * 10%)
+      calc(var(--stk-c) * var(--stk-shrink) * 30%) round var(--stk-radius)
+  );
 }
 
 .stk_fig {

@@ -122,7 +122,8 @@
         return;
       }
       const scroller = document.querySelector('[data-transition-content]');
-      if (scroller && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTo({ top: y, behavior: 'smooth' });
+      if (scroller && scroller.scrollHeight > scroller.clientHeight)
+        scroller.scrollTo({ top: y, behavior: 'smooth' });
       else window.scrollTo({ top: y, behavior: 'smooth' });
     }
 
@@ -132,18 +133,56 @@
     // tilts and sinks. The scale lets the trailing photo still cover the card.
     function buildStep(out, inc, i) {
       const step = gsap.timeline({ data: { label: nameOf(inc) + ' slides over ' + nameOf(out) } });
-      step.fromTo(inc.card, { yPercent: 101, y: 0 }, { yPercent: 0, y: 0, duration: 1, ease: 'none', force3D: true }, 0);
+      step.fromTo(
+        inc.card,
+        { yPercent: 101, y: 0 },
+        { yPercent: 0, y: 0, duration: 1, ease: 'none', force3D: true },
+        0,
+      );
       if (drift && inc.img) {
-        step.fromTo(inc.img, { yPercent: -drift, y: 0, scale: 1 + drift / 50 }, {
-          yPercent: 0, y: 0, scale: 1, duration: 1, ease: 'none', force3D: true,
-        }, 0);
+        step.fromTo(
+          inc.img,
+          { yPercent: -drift, y: 0, scale: 1 + drift / 50 },
+          {
+            yPercent: 0,
+            y: 0,
+            scale: 1,
+            duration: 1,
+            ease: 'none',
+            force3D: true,
+          },
+          0,
+        );
       }
-      step.fromTo(out.clip, { rotation: 0, yPercent: 0, y: 0, '--stk-c': 0 }, {
-        rotation: tilt, yPercent: drop, y: 0, '--stk-c': 1, duration: 1, ease: 'none', force3D: true,
-      }, 0);
-      step.fromTo(out.fig, { scale: 1, rotation: 0 }, { scale: zoom, rotation: tilt, duration: 1, ease: 'none', force3D: true }, 0);
-      if (out.label) step.fromTo(out.label, { opacity: 1 }, { opacity: 0, duration: LABEL_OUT, ease: 'none' }, 0);
-      if (ticks[i]) step.fromTo(ticks[i], { '--stk-f': 0 }, { '--stk-f': 1, duration: 1, ease: 'none' }, 0);
+      step.fromTo(
+        out.clip,
+        { rotation: 0, yPercent: 0, y: 0, '--stk-c': 0 },
+        {
+          rotation: tilt,
+          yPercent: drop,
+          y: 0,
+          '--stk-c': 1,
+          duration: 1,
+          ease: 'none',
+          force3D: true,
+        },
+        0,
+      );
+      step.fromTo(
+        out.fig,
+        { scale: 1, rotation: 0 },
+        { scale: zoom, rotation: tilt, duration: 1, ease: 'none', force3D: true },
+        0,
+      );
+      if (out.label)
+        step.fromTo(
+          out.label,
+          { opacity: 1 },
+          { opacity: 0, duration: LABEL_OUT, ease: 'none' },
+          0,
+        );
+      if (ticks[i])
+        step.fromTo(ticks[i], { '--stk-f': 0 }, { '--stk-f': 1, duration: 1, ease: 'none' }, 0);
       return step;
     }
 
@@ -153,7 +192,14 @@
       risen[i] = up;
       const yPercent = up ? 0 : LABEL_HIDE;
       if (now) gsap.set(text, { yPercent: yPercent, y: 0, overwrite: true });
-      else gsap.to(text, { yPercent: yPercent, y: 0, duration: up ? LABEL_RISE_DUR : LABEL_DROP_DUR, ease: 'annnimate', overwrite: true });
+      else
+        gsap.to(text, {
+          yPercent: yPercent,
+          y: 0,
+          duration: up ? LABEL_RISE_DUR : LABEL_DROP_DUR,
+          ease: 'annnimate',
+          overwrite: true,
+        });
     }
 
     // The old number leaves the way the scroll is going and the new one
@@ -172,8 +218,18 @@
         nums.forEach((d, k) => gsap.set(d, { yPercent: k === i ? 0 : 100, y: 0, overwrite: true }));
         return;
       }
-      gsap.to(nums[prev], { yPercent: -100 * dir, y: 0, duration: COUNT_DUR, ease: 'annnimate', overwrite: true });
-      gsap.fromTo(nums[i], { yPercent: 100 * dir, y: 0 }, { yPercent: 0, y: 0, duration: COUNT_DUR, ease: 'annnimate', overwrite: true });
+      gsap.to(nums[prev], {
+        yPercent: -100 * dir,
+        y: 0,
+        duration: COUNT_DUR,
+        ease: 'annnimate',
+        overwrite: true,
+      });
+      gsap.fromTo(
+        nums[i],
+        { yPercent: 100 * dir, y: 0 },
+        { yPercent: 0, y: 0, duration: COUNT_DUR, ease: 'annnimate', overwrite: true },
+      );
     }
 
     // A scroll plays the changes; a refresh at the same scroll position only
@@ -207,7 +263,13 @@
       root.style.setProperty('--stk-n', n);
       root.style.setProperty('--stk-step', stepHeight);
       tl = gsap.timeline({
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: scrub || true, onUpdate: sync },
+        scrollTrigger: {
+          trigger: root,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: scrub || true,
+          onUpdate: sync,
+        },
       });
       for (let i = 1; i < n; i++) tl.add(buildStep(cards[i - 1], cards[i], i), i - 1);
       risen.length = 0;
@@ -249,17 +311,23 @@
     // --- 9. Reduced motion ---
     // Reduced motion and disabled viewports get the plain list of cards.
     mm = gsap.matchMedia();
-    mm.add(Object.assign({
-      motion: '(prefers-reduced-motion: no-preference)',
-      reduce: '(prefers-reduced-motion: reduce)',
-    }, BREAKPOINTS), (context) => {
-      if (context.conditions.reduce || isDisabled(context.conditions)) {
-        root.classList.add('stk_is-static');
-        return undefined;
-      }
-      build();
-      return teardown;
-    });
+    mm.add(
+      Object.assign(
+        {
+          motion: '(prefers-reduced-motion: no-preference)',
+          reduce: '(prefers-reduced-motion: reduce)',
+        },
+        BREAKPOINTS,
+      ),
+      (context) => {
+        if (context.conditions.reduce || isDisabled(context.conditions)) {
+          root.classList.add('stk_is-static');
+          return undefined;
+        }
+        build();
+        return teardown;
+      },
+    );
 
     // --- 10. Public API ---
     return {
@@ -269,17 +337,23 @@
         mm.revert();
         if (index) index.replaceChildren();
         root.classList.remove('stk_is-static');
-        ['--stk-shrink', '--stk-shade', '--stk-radius'].forEach((v) => root.style.removeProperty(v));
+        ['--stk-shrink', '--stk-shade', '--stk-radius'].forEach((v) =>
+          root.style.removeProperty(v),
+        );
       },
     };
   }
 
   function waitForGSAP(cb, attempts) {
     attempts = attempts || 0;
-    const ready = typeof gsap !== 'undefined'
-      && typeof ScrollTrigger !== 'undefined'
-      && typeof CustomEase !== 'undefined';
-    if (ready) { cb(); return; }
+    const ready =
+      typeof gsap !== 'undefined' &&
+      typeof ScrollTrigger !== 'undefined' &&
+      typeof CustomEase !== 'undefined';
+    if (ready) {
+      cb();
+      return;
+    }
     if (attempts < 100) setTimeout(() => waitForGSAP(cb, attempts + 1), 50);
     else console.error('[Annnimate] gsap/ScrollTrigger/CustomEase failed to load');
   }

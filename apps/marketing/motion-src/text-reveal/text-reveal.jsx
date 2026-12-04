@@ -62,11 +62,7 @@ export default function TextReveal({
 
       // Determine split types
       const typesToSplit =
-        type === 'lines'
-          ? 'lines'
-          : type === 'words'
-            ? 'lines,words'
-            : 'lines,words,chars';
+        type === 'lines' ? 'lines' : type === 'words' ? 'lines,words' : 'lines,words,chars';
 
       // Split text with masking
       splitRef.current = new SplitText(textRef.current, {
@@ -130,14 +126,27 @@ export default function TextReveal({
     },
     {
       scope: containerRef,
-      dependencies: [fontsLoaded, type, start, end, scrub, duration, stagger, ease, yPercent, markers],
-    }
+      dependencies: [
+        fontsLoaded,
+        type,
+        start,
+        end,
+        scrub,
+        duration,
+        stagger,
+        ease,
+        yPercent,
+        markers,
+      ],
+    },
   );
 
   return (
     <div ref={containerRef} className={`text_reveal_wrap ${className}`.trim()}>
       <div
-        ref={textRef} data-anm-scroll-text-reveal className="text_reveal_text"
+        ref={textRef}
+        data-anm-scroll-text-reveal
+        className="text_reveal_text"
         style={{ visibility: 'hidden' }}
       >
         {children}

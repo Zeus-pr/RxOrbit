@@ -12,11 +12,16 @@
 
     // --- 2. Config ---
     const scrubNum = parseFloat(container.dataset.anmScrub);
-    const scrub = isNaN(scrubNum) ? 0.6 : (scrubNum > 0 ? scrubNum : true);
+    const scrub = isNaN(scrubNum) ? 0.6 : scrubNum > 0 ? scrubNum : true;
     const beadSize = parseFloat(container.dataset.anmBeadSize || '10');
     const sticky = container.dataset.anmSticky !== 'false';
     const stagger = parseFloat(container.dataset.anmStagger || '0.08');
-    const disableList = (container.dataset.anmDisable || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    const disableList = (container.dataset.anmDisable || '')
+      .split(',')
+      .map(function (s) {
+        return s.trim();
+      })
+      .filter(Boolean);
 
     // --- 3. Constants ---
     CustomEase.create('annnimate', 'M0,0 C0.3,0.9 0.1,1 1,1');
@@ -66,7 +71,11 @@
 
     function pathFor(isMobile) {
       const want = isMobile ? 'mobile' : 'desktop';
-      return paths.find(function (p) { return p.dataset.anmPrlPath === want; }) || paths[0];
+      return (
+        paths.find(function (p) {
+          return p.dataset.anmPrlPath === want;
+        }) || paths[0]
+      );
     }
 
     // The index text becomes one column per digit: a 1em window over a strip
@@ -101,7 +110,7 @@
         host.appendChild(col);
         strips.push(strip);
         hidden.push(100 / len);
-        targets.push(-d * 100 / len);
+        targets.push((-d * 100) / len);
       });
       return { strips: strips, hidden: hidden, targets: targets };
     }
@@ -137,7 +146,9 @@
           return Math.round(r.top - sr.top + r.height / 2);
         });
         d = 'M ' + w / 2 + ' ' + ys[0] + ' L ' + w / 2 + ' ' + ys[n - 1];
-        current.anchors = steps.map(function (s, i) { return n > 1 ? i / (n - 1) : 0.5; });
+        current.anchors = steps.map(function (s, i) {
+          return n > 1 ? i / (n - 1) : 0.5;
+        });
       } else {
         d = 'M 0 ' + h / 2 + ' L ' + w + ' ' + h / 2;
         current.anchors = steps.map(function (s) {
@@ -153,8 +164,12 @@
       }
       const raw = MotionPathPlugin.getRawPath(path);
       MotionPathPlugin.cacheRawPathMeasurements(raw);
-      const toRail = function (pt) { return { x: sr.left - rr.left + pt.x, y: sr.top - rr.top + pt.y }; };
-      current.pts = steps.map(function (s, i) { return toRail(MotionPathPlugin.getPositionOnPath(raw, anchorAt(i))); });
+      const toRail = function (pt) {
+        return { x: sr.left - rr.left + pt.x, y: sr.top - rr.top + pt.y };
+      };
+      current.pts = steps.map(function (s, i) {
+        return toRail(MotionPathPlugin.getPositionOnPath(raw, anchorAt(i)));
+      });
       current.start = toRail(MotionPathPlugin.getPositionOnPath(raw, 0));
       current.end = toRail(MotionPathPlugin.getPositionOnPath(raw, 1));
     }
@@ -165,7 +180,9 @@
       if (!tl || progress <= 0) return -1;
       const t = progress * tl.duration();
       let idx = -1;
-      steps.forEach(function (s, i) { if (t >= anchorAt(i) - 0.0001) idx = i; });
+      steps.forEach(function (s, i) {
+        if (t >= anchorAt(i) - 0.0001) idx = i;
+      });
       return idx;
     }
 
@@ -179,7 +196,7 @@
         if (k === i) s.btn.setAttribute('aria-current', 'step');
         else s.btn.removeAttribute('aria-current');
         const reached = k <= i;
-        setTier(s, k === i ? 1 : (reached ? VISITED : UPCOMING));
+        setTier(s, k === i ? 1 : reached ? VISITED : UPCOMING);
         showMedia(s, reached);
         rollNumber(s, reached);
       });
@@ -202,7 +219,10 @@
         return;
       }
       gsap.to(s.el, {
-        opacity: opacity, duration: CARD_DUR, ease: EASE, overwrite: true,
+        opacity: opacity,
+        duration: CARD_DUR,
+        ease: EASE,
+        overwrite: true,
         data: { label: 'Step card changes tier' },
       });
     }
@@ -215,12 +235,17 @@
         gsap.set(s.media, to);
         return;
       }
-      gsap.to(s.media, Object.assign(to, {
-        duration: reached ? MEDIA_DUR : MEDIA_DUR * 0.6,
-        delay: reached ? stagger : 0,
-        ease: EASE, overwrite: true, force3D: true,
-        data: { label: 'Step image ' + (reached ? 'fades and scales in' : 'fades out') },
-      }));
+      gsap.to(
+        s.media,
+        Object.assign(to, {
+          duration: reached ? MEDIA_DUR : MEDIA_DUR * 0.6,
+          delay: reached ? stagger : 0,
+          ease: EASE,
+          overwrite: true,
+          force3D: true,
+          data: { label: 'Step image ' + (reached ? 'fades and scales in' : 'fades out') },
+        }),
+      );
     }
 
     // Digits roll up into their slot when the step is reached and back down out
@@ -228,13 +253,19 @@
     function rollNumber(s, reached) {
       if (!s.strips.length || s.rolled === reached) return;
       s.rolled = reached;
-      const to = function (k) { return reached ? s.targets[k] : s.hidden[k]; };
+      const to = function (k) {
+        return reached ? s.targets[k] : s.hidden[k];
+      };
       if (reduced) {
-        s.strips.forEach(function (strip, k) { gsap.set(strip, { yPercent: to(k) }); });
+        s.strips.forEach(function (strip, k) {
+          gsap.set(strip, { yPercent: to(k) });
+        });
         return;
       }
       gsap.to(s.strips, {
-        yPercent: function (k) { return to(k); },
+        yPercent: function (k) {
+          return to(k);
+        },
         duration: ROLL_DUR,
         delay: reached ? stagger * 2 : 0,
         ease: EASE,
@@ -268,13 +299,25 @@
         scrub: scrub,
         invalidateOnRefresh: true,
         onRefreshInit: layout,
-        onUpdate: function (self) { setActive(stepIndexAt(self.progress)); },
+        onUpdate: function (self) {
+          setActive(stepIndexAt(self.progress));
+        },
       };
       if (current.isMobile) {
         return Object.assign(base, {
           trigger: rail,
-          start: function () { return 'clamp(top+=' + Math.round(current.pts[0].y) + ' ' + MOBILE_READ + ')'; },
-          end: function () { return 'clamp(top+=' + Math.round(current.pts[current.pts.length - 1].y) + ' ' + MOBILE_READ + ')'; },
+          start: function () {
+            return 'clamp(top+=' + Math.round(current.pts[0].y) + ' ' + MOBILE_READ + ')';
+          },
+          end: function () {
+            return (
+              'clamp(top+=' +
+              Math.round(current.pts[current.pts.length - 1].y) +
+              ' ' +
+              MOBILE_READ +
+              ')'
+            );
+          },
         });
       }
       if (sticky) {
@@ -290,7 +333,9 @@
         gsap.killTweensOf([s.el, s.media].concat(s.strips).filter(Boolean));
         gsap.set(s.el, { opacity: UPCOMING });
         if (s.media) gsap.set(s.media, { opacity: 0, scale: MEDIA_FROM, force3D: true });
-        s.strips.forEach(function (strip, k) { gsap.set(strip, { yPercent: s.hidden[k] }); });
+        s.strips.forEach(function (strip, k) {
+          gsap.set(strip, { yPercent: s.hidden[k] });
+        });
         s.tier = UPCOMING;
         s.shown = false;
         s.rolled = false;
@@ -304,7 +349,9 @@
         gsap.killTweensOf([s.el, s.media].concat(s.strips).filter(Boolean));
         gsap.set(s.el, { opacity: 1 });
         if (s.media) gsap.set(s.media, { opacity: 1, scale: 1 });
-        s.strips.forEach(function (strip, k) { gsap.set(strip, { yPercent: s.targets[k] }); });
+        s.strips.forEach(function (strip, k) {
+          gsap.set(strip, { yPercent: s.targets[k] });
+        });
         s.tier = 1;
         s.shown = true;
         s.rolled = true;
@@ -324,16 +371,28 @@
         scrollTrigger: makeTrigger(),
       });
 
-      t.to(bead, {
-        motionPath: { path: path, align: path, alignOrigin: [0.5, 0.5], autoRotate: false, start: 0, end: 1 },
-        ease: 'none',
-        duration: 1,
-        // render the start now, so the bead sits on the line before any scroll
-        immediateRender: true,
-        data: { label: 'Bead rides the line' },
-      }, 0);
+      t.to(
+        bead,
+        {
+          motionPath: {
+            path: path,
+            align: path,
+            alignOrigin: [0.5, 0.5],
+            autoRotate: false,
+            start: 0,
+            end: 1,
+          },
+          ease: 'none',
+          duration: 1,
+          // render the start now, so the bead sits on the line before any scroll
+          immediateRender: true,
+          data: { label: 'Bead rides the line' },
+        },
+        0,
+      );
 
-      t.fromTo(path,
+      t.fromTo(
+        path,
         { drawSVG: '0% 0%' },
         {
           drawSVG: '0% 100%',
@@ -341,7 +400,9 @@
           force3D: false,
           duration: 1,
           data: { label: 'Line draws up to the bead' },
-        }, 0);
+        },
+        0,
+      );
 
       // step arrivals are not on this timeline: onUpdate -> setActive plays them
       steps.forEach(function (s, i) {
@@ -360,11 +421,20 @@
         const at = anchorAt(i);
         const when = i === 0 ? 0 : at;
         t.set(current.path, { drawSVG: '0% ' + at * 100 + '%' }, when);
-        t.set(bead, {
-          x: function () { return current.pts[i].x; },
-          y: function () { return current.pts[i].y; },
-          xPercent: -50, yPercent: -50,
-        }, when);
+        t.set(
+          bead,
+          {
+            x: function () {
+              return current.pts[i].x;
+            },
+            y: function () {
+              return current.pts[i].y;
+            },
+            xPercent: -50,
+            yPercent: -50,
+          },
+          when,
+        );
       });
       return t;
     }
@@ -429,7 +499,12 @@
       isReduced: '(prefers-reduced-motion: reduce)',
       isFull: '(prefers-reduced-motion: no-preference)',
     };
-    const disableQuery = disableList.map(function (k) { return BREAKPOINTS[k]; }).filter(Boolean).join(', ');
+    const disableQuery = disableList
+      .map(function (k) {
+        return BREAKPOINTS[k];
+      })
+      .filter(Boolean)
+      .join(', ');
     if (disableQuery) conditions.isDisabledViewport = disableQuery;
 
     mm.add(conditions, function (context) {
@@ -439,7 +514,10 @@
 
       current = { isMobile: isMobile, path: pathFor(isMobile), pts: [] };
       // the track only grows tall where the stage sticks
-      container.style.setProperty('--prl-track', !isMobile && sticky ? (100 + TRACK_VH) + 'vh' : 'auto');
+      container.style.setProperty(
+        '--prl-track',
+        !isMobile && sticky ? 100 + TRACK_VH + 'vh' : 'auto',
+      );
       layout();
 
       if (disabled) {
@@ -459,7 +537,9 @@
           tl = null;
         }
         gsap.set(bead, { clearProps: 'transform' });
-        paths.forEach(function (p) { gsap.set(p, { clearProps: 'strokeDasharray,strokeDashoffset' }); });
+        paths.forEach(function (p) {
+          gsap.set(p, { clearProps: 'strokeDasharray,strokeDashoffset' });
+        });
         clearActive();
         current = null;
       };
@@ -482,14 +562,24 @@
 
   function waitForGSAP(cb, attempts) {
     attempts = attempts || 0;
-    const ready = typeof gsap !== 'undefined'
-      && typeof ScrollTrigger !== 'undefined'
-      && typeof MotionPathPlugin !== 'undefined'
-      && typeof DrawSVGPlugin !== 'undefined'
-      && typeof CustomEase !== 'undefined';
-    if (ready) { cb(); return; }
-    if (attempts < 150) setTimeout(function () { waitForGSAP(cb, attempts + 1); }, 50);
-    else console.error('[Annnimate] gsap/ScrollTrigger/MotionPathPlugin/DrawSVGPlugin/CustomEase failed to load');
+    const ready =
+      typeof gsap !== 'undefined' &&
+      typeof ScrollTrigger !== 'undefined' &&
+      typeof MotionPathPlugin !== 'undefined' &&
+      typeof DrawSVGPlugin !== 'undefined' &&
+      typeof CustomEase !== 'undefined';
+    if (ready) {
+      cb();
+      return;
+    }
+    if (attempts < 150)
+      setTimeout(function () {
+        waitForGSAP(cb, attempts + 1);
+      }, 50);
+    else
+      console.error(
+        '[Annnimate] gsap/ScrollTrigger/MotionPathPlugin/DrawSVGPlugin/CustomEase failed to load',
+      );
   }
 
   waitForGSAP(function () {
@@ -501,9 +591,22 @@
     });
     window.Anm = window.Anm || {};
     window.Anm.ProcessRail = {
-      refresh: function () { instances.forEach(function (i) { i.refresh(); }); },
-      scrollTo: function (index) { instances.forEach(function (i) { i.scrollTo(index); }); },
-      kill: function () { instances.forEach(function (i) { i.kill(); }); instances.length = 0; },
+      refresh: function () {
+        instances.forEach(function (i) {
+          i.refresh();
+        });
+      },
+      scrollTo: function (index) {
+        instances.forEach(function (i) {
+          i.scrollTo(index);
+        });
+      },
+      kill: function () {
+        instances.forEach(function (i) {
+          i.kill();
+        });
+        instances.length = 0;
+      },
     };
   });
 })();

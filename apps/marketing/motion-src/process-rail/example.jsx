@@ -35,13 +35,5 @@ const STEPS = [
 ];
 
 export default function ProcessRailDemo() {
-  return (
-    <ProcessRail
-      steps={STEPS}
-      scrub={0.6}
-      beadSize={10}
-      sticky
-      stagger={0.08}
-    />
-  );
+  return <ProcessRail steps={STEPS} scrub={0.6} beadSize={10} sticky stagger={0.08} />;
 }

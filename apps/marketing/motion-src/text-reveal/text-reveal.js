@@ -4,9 +4,9 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 function initScrollTextReveal() {
   // Skip if reduced motion is preferred
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const elements = document.querySelectorAll("[data-anm-scroll-text-reveal]");
+  const elements = document.querySelectorAll('[data-anm-scroll-text-reveal]');
   if (!elements.length) return;
 
   // Split configuration for different types
@@ -18,11 +18,11 @@ function initScrollTextReveal() {
 
   // Default configuration
   const defaults = {
-    type: "lines",
-    start: "top 80%",
+    type: 'lines',
+    start: 'top 80%',
     end: null,
     scrub: false,
-    ease: "expo.out",
+    ease: 'expo.out',
     yPercent: 110,
     markers: false,
   };
@@ -33,27 +33,20 @@ function initScrollTextReveal() {
     const config = textSplitConfig[type] || textSplitConfig.lines;
 
     // Check if attributes exist before parsing (to allow 0 as valid value)
-    const hasDuration = el.hasAttribute("data-anm-duration");
-    const hasStagger = el.hasAttribute("data-anm-stagger");
-    const hasYPercent = el.hasAttribute("data-anm-y-percent");
+    const hasDuration = el.hasAttribute('data-anm-duration');
+    const hasStagger = el.hasAttribute('data-anm-stagger');
+    const hasYPercent = el.hasAttribute('data-anm-y-percent');
 
     return {
       type: type,
       start: el.dataset.anmStart || defaults.start,
       end: el.dataset.anmEnd || defaults.end,
-      scrub:
-        el.dataset.anmScrub === "true" ||
-        parseFloat(el.dataset.anmScrub) ||
-        defaults.scrub,
-      duration: hasDuration
-        ? parseFloat(el.dataset.anmDuration)
-        : config.duration,
+      scrub: el.dataset.anmScrub === 'true' || parseFloat(el.dataset.anmScrub) || defaults.scrub,
+      duration: hasDuration ? parseFloat(el.dataset.anmDuration) : config.duration,
       ease: el.dataset.anmEase || defaults.ease,
       stagger: hasStagger ? parseFloat(el.dataset.anmStagger) : config.stagger,
-      yPercent: hasYPercent
-        ? parseFloat(el.dataset.anmYPercent)
-        : defaults.yPercent,
-      markers: el.dataset.anmMarkers === "true" || defaults.markers,
+      yPercent: hasYPercent ? parseFloat(el.dataset.anmYPercent) : defaults.yPercent,
+      markers: el.dataset.anmMarkers === 'true' || defaults.markers,
     };
   };
 
@@ -63,19 +56,15 @@ function initScrollTextReveal() {
     if (!disable) return false;
 
     const breakpoints = {
-      mobile: "(max-width: 479px)",
-      tablet: "(max-width: 991px)",
-      landscape: "(orientation: landscape) and (max-width: 767px)",
-      desktop: "(min-width: 992px)",
+      mobile: '(max-width: 479px)',
+      tablet: '(max-width: 991px)',
+      landscape: '(orientation: landscape) and (max-width: 767px)',
+      desktop: '(min-width: 992px)',
     };
 
     return disable
-      .split(",")
-      .some(
-        (v) =>
-          breakpoints[v.trim()] &&
-          window.matchMedia(breakpoints[v.trim()]).matches
-      );
+      .split(',')
+      .some((v) => breakpoints[v.trim()] && window.matchMedia(breakpoints[v.trim()]).matches);
   };
 
   // Wait for fonts to load before splitting
@@ -95,9 +84,7 @@ function initScrollTextReveal() {
         // User specified custom selector - find elements within the container
         textTargets = Array.from(element.querySelectorAll(targetSelector));
         if (textTargets.length === 0) {
-          console.warn(
-            `[Text Reveal] No elements found for selector: ${targetSelector}`
-          );
+          console.warn(`[Text Reveal] No elements found for selector: ${targetSelector}`);
           textTargets = [element];
         }
       } else {
@@ -116,20 +103,20 @@ function initScrollTextReveal() {
   function animateTextElement(textElement, triggerElement, config) {
     // Determine split types based on animation type
     const typesToSplit =
-      config.type === "lines"
-        ? ["lines"]
-        : config.type === "words"
-          ? ["lines", "words"]
-          : ["lines", "words", "chars"];
+      config.type === 'lines'
+        ? ['lines']
+        : config.type === 'words'
+          ? ['lines', 'words']
+          : ['lines', 'words', 'chars'];
 
     // Split text with masking
     SplitText.create(textElement, {
-      type: typesToSplit.join(","),
-      mask: "lines",
+      type: typesToSplit.join(','),
+      mask: 'lines',
       autoSplit: true,
-      linesClass: "split-line",
-      wordsClass: "split-word",
-      charsClass: "split-char",
+      linesClass: 'split-line',
+      wordsClass: 'split-word',
+      charsClass: 'split-char',
       onSplit: function (instance) {
         // Get targets based on animation type
         const targets = instance[config.type];
@@ -160,17 +147,17 @@ function initScrollTextReveal() {
             markers: config.markers,
             onEnter: () => {
               triggerElement.dispatchEvent(
-                new CustomEvent("anm-scroll-text-reveal-enter", {
+                new CustomEvent('anm-scroll-text-reveal-enter', {
                   detail: { element: textElement },
-                })
+                }),
               );
             },
           },
           onComplete: () => {
             triggerElement.dispatchEvent(
-              new CustomEvent("anm-scroll-text-reveal-complete", {
+              new CustomEvent('anm-scroll-text-reveal-complete', {
                 detail: { element: textElement },
-              })
+              }),
             );
           },
         });
@@ -180,14 +167,10 @@ function initScrollTextReveal() {
 
   let resizeTimer,
     lastW = window.innerWidth;
-  window.addEventListener("resize", () => {
+  window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (
-        window.matchMedia("(hover: none)").matches &&
-        window.innerWidth === lastW
-      )
-        return;
+      if (window.matchMedia('(hover: none)').matches && window.innerWidth === lastW) return;
       lastW = window.innerWidth;
       ScrollTrigger.refresh();
     }, 250);
@@ -197,23 +180,21 @@ function initScrollTextReveal() {
 // Wait for GSAP, ScrollTrigger, and SplitText to load
 function waitForGSAP(callback, attempts = 0) {
   if (
-    typeof gsap !== "undefined" &&
-    typeof ScrollTrigger !== "undefined" &&
-    typeof SplitText !== "undefined"
+    typeof gsap !== 'undefined' &&
+    typeof ScrollTrigger !== 'undefined' &&
+    typeof SplitText !== 'undefined'
   ) {
     callback();
   } else if (attempts < 50) {
     setTimeout(() => waitForGSAP(callback, attempts + 1), 100);
   } else {
-    console.warn("GSAP, ScrollTrigger, or SplitText not found");
+    console.warn('GSAP, ScrollTrigger, or SplitText not found');
   }
 }
 
 // Initialize when DOM is ready
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () =>
-    waitForGSAP(initScrollTextReveal)
-  );
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => waitForGSAP(initScrollTextReveal));
 } else {
   waitForGSAP(initScrollTextReveal);
 }

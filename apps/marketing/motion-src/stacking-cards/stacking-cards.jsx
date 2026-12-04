@@ -99,22 +99,25 @@ function nameOf(card) {
  * @param {number} [labelDelay=60] - Percent of the slide-in before the incoming label rises (0-95)
  * @param {string} [disable=''] - Comma-separated viewports that show the plain list: desktop,tablet,landscape,mobile
  */
-const StackingCards = forwardRef(function StackingCards({
-  className = '',
-  cards = DEFAULT_CARDS,
-  ariaLabel = 'Product lines',
-  stepHeight = 50,
-  scrub = 0.5,
-  tilt = 2,
-  zoom = 1.2,
-  drop = 20,
-  drift = 10,
-  shrink = 1,
-  shade = 0.5,
-  radius = 4,
-  labelDelay = 60,
-  disable = '',
-}, ref) {
+const StackingCards = forwardRef(function StackingCards(
+  {
+    className = '',
+    cards = DEFAULT_CARDS,
+    ariaLabel = 'Product lines',
+    stepHeight = 50,
+    scrub = 0.5,
+    tilt = 2,
+    zoom = 1.2,
+    drop = 20,
+    drift = 10,
+    shrink = 1,
+    shade = 0.5,
+    radius = 4,
+    labelDelay = 60,
+    disable = '',
+  },
+  ref,
+) {
   const containerRef = useRef(null);
   const cardRefs = useRef([]);
   const clipRefs = useRef([]);
@@ -128,204 +131,297 @@ const StackingCards = forwardRef(function StackingCards({
   const [buildId, setBuildId] = useState(0);
 
   // refresh() rebuilds the section, like window.Anm.StackingCards.refresh()
-  useImperativeHandle(ref, () => ({
-    refresh: () => setBuildId((id) => id + 1),
-  }), []);
+  useImperativeHandle(
+    ref,
+    () => ({
+      refresh: () => setBuildId((id) => id + 1),
+    }),
+    [],
+  );
 
-  useGSAP((context, contextSafe) => {
-    const root = containerRef.current;
-    // captured once: the cleanup must restore THESE nodes, even after React
-    // has detached the refs of a removed card
-    const items = cards.map((card, i) => ({
-      card: cardRefs.current[i],
-      clip: clipRefs.current[i],
-      fig: figRefs.current[i],
-      img: imgRefs.current[i],
-      label: labelRefs.current[i],
-      text: textRefs.current[i],
-      name: nameOf(card),
-    }));
-    if (!root || items.length < 2 || items.some((c) => !c.clip || !c.fig || !c.card)) return;
-    const nums = items.map((_, i) => numRefs.current[i]).filter(Boolean);
-    const ticks = items.map((_, i) => tickRefs.current[i]).filter(Boolean);
+  useGSAP(
+    (context, contextSafe) => {
+      const root = containerRef.current;
+      // captured once: the cleanup must restore THESE nodes, even after React
+      // has detached the refs of a removed card
+      const items = cards.map((card, i) => ({
+        card: cardRefs.current[i],
+        clip: clipRefs.current[i],
+        fig: figRefs.current[i],
+        img: imgRefs.current[i],
+        label: labelRefs.current[i],
+        text: textRefs.current[i],
+        name: nameOf(card),
+      }));
+      if (!root || items.length < 2 || items.some((c) => !c.clip || !c.fig || !c.card)) return;
+      const nums = items.map((_, i) => numRefs.current[i]).filter(Boolean);
+      const ticks = items.map((_, i) => tickRefs.current[i]).filter(Boolean);
 
-    // The covered card sinks `drop` percent and its photo zooms to `zoom`,
-    // which with the shared tilt turns the photo inside its shrinking frame.
-    // The incoming photo trails its card by `drift` percent, and its label
-    // rises once the card is `labelDelay` of the way in.
-    const cfg = {
-      stepHeight: readNum(stepHeight, 50, 20, 150),
-      tilt: readNum(tilt, 2, -10, 10),
-      zoom: readNum(zoom, 1.2, 1, 2),
-      drop: readNum(drop, 20, 0, 60),
-      drift: readNum(drift, 10, 0, 30),
-      labelDelay: readNum(labelDelay, 60, 0, 95) / 100,
-      scrub: readNum(scrub, 0.5, 0, 3),
-      disable: disable || '',
-    };
+      // The covered card sinks `drop` percent and its photo zooms to `zoom`,
+      // which with the shared tilt turns the photo inside its shrinking frame.
+      // The incoming photo trails its card by `drift` percent, and its label
+      // rises once the card is `labelDelay` of the way in.
+      const cfg = {
+        stepHeight: readNum(stepHeight, 50, 20, 150),
+        tilt: readNum(tilt, 2, -10, 10),
+        zoom: readNum(zoom, 1.2, 1, 2),
+        drop: readNum(drop, 20, 0, 60),
+        drift: readNum(drift, 10, 0, 30),
+        labelDelay: readNum(labelDelay, 60, 0, 95) / 100,
+        scrub: readNum(scrub, 0.5, 0, 3),
+        disable: disable || '',
+      };
 
-    CustomEase.create('annnimate', 'M0,0 C0.3,0.9 0.1,1 1,1');
+      CustomEase.create('annnimate', 'M0,0 C0.3,0.9 0.1,1 1,1');
 
-    const n = items.length;
-    const risen = [];
-    let tl = null;
-    let active = -1;
-    let lockTo = -1;
-    let lockUntil = 0;
-    let lastY = null;
+      const n = items.length;
+      const risen = [];
+      let tl = null;
+      let active = -1;
+      let lockTo = -1;
+      let lockUntil = 0;
+      let lastY = null;
 
-    function isDisabled(conditions) {
-      if (!cfg.disable) return false;
-      return cfg.disable.split(',').some((v) => conditions[v.trim()]);
-    }
-
-    function scrollToY(y) {
-      if (window.lenis) {
-        window.lenis.scrollTo(y, { duration: JUMP_DUR, easing: (t) => 1 - Math.pow(1 - t, 3) });
-        return;
+      function isDisabled(conditions) {
+        if (!cfg.disable) return false;
+        return cfg.disable.split(',').some((v) => conditions[v.trim()]);
       }
-      // the host page's own scroller, when it has one - not an element this section owns
-      const scroller = document.querySelector('[data-transition-content]');
-      if (scroller && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTo({ top: y, behavior: 'smooth' });
-      else window.scrollTo({ top: y, behavior: 'smooth' });
-    }
 
-    // One step per card after the first: it slides up through the frame with
-    // its photo trailing inside it, while the card under it shrinks back,
-    // tilts and sinks. The scale lets the trailing photo still cover the card.
-    function buildStep(out, inc, i) {
-      const step = gsap.timeline({ data: { label: inc.name + ' slides over ' + out.name } });
-      step.fromTo(inc.card, { yPercent: 101, y: 0 }, { yPercent: 0, y: 0, duration: 1, ease: 'none', force3D: true }, 0);
-      if (cfg.drift && inc.img) {
-        step.fromTo(inc.img, { yPercent: -cfg.drift, y: 0, scale: 1 + cfg.drift / 50 }, {
-          yPercent: 0, y: 0, scale: 1, duration: 1, ease: 'none', force3D: true,
-        }, 0);
+      function scrollToY(y) {
+        if (window.lenis) {
+          window.lenis.scrollTo(y, { duration: JUMP_DUR, easing: (t) => 1 - Math.pow(1 - t, 3) });
+          return;
+        }
+        // the host page's own scroller, when it has one - not an element this section owns
+        const scroller = document.querySelector('[data-transition-content]');
+        if (scroller && scroller.scrollHeight > scroller.clientHeight)
+          scroller.scrollTo({ top: y, behavior: 'smooth' });
+        else window.scrollTo({ top: y, behavior: 'smooth' });
       }
-      step.fromTo(out.clip, { rotation: 0, yPercent: 0, y: 0, '--stk-c': 0 }, {
-        rotation: cfg.tilt, yPercent: cfg.drop, y: 0, '--stk-c': 1, duration: 1, ease: 'none', force3D: true,
-      }, 0);
-      step.fromTo(out.fig, { scale: 1, rotation: 0 }, {
-        scale: cfg.zoom, rotation: cfg.tilt, duration: 1, ease: 'none', force3D: true,
-      }, 0);
-      if (out.label) step.fromTo(out.label, { opacity: 1 }, { opacity: 0, duration: LABEL_OUT, ease: 'none' }, 0);
-      if (ticks[i]) step.fromTo(ticks[i], { '--stk-f': 0 }, { '--stk-f': 1, duration: 1, ease: 'none' }, 0);
-      return step;
-    }
 
-    function setLabel(i, up, now) {
-      const text = items[i].text;
-      if (!text || risen[i] === up) return;
-      risen[i] = up;
-      const yPercent = up ? 0 : LABEL_HIDE;
-      if (now) gsap.set(text, { yPercent: yPercent, y: 0, overwrite: true });
-      else gsap.to(text, { yPercent: yPercent, y: 0, duration: up ? LABEL_RISE_DUR : LABEL_DROP_DUR, ease: 'annnimate', overwrite: true });
-    }
-
-    // The old number leaves the way the scroll is going and the new one
-    // follows it in; a change mid-roll carries on from where it is.
-    function setActive(i, now) {
-      if (i === active) return;
-      const prev = active;
-      const dir = i > prev ? 1 : -1;
-      active = i;
-      ticks.forEach((t, k) => {
-        if (k === i) t.setAttribute('aria-current', 'true');
-        else t.removeAttribute('aria-current');
-      });
-      if (!nums.length) return;
-      if (now || prev < 0) {
-        nums.forEach((d, k) => gsap.set(d, { yPercent: k === i ? 0 : 100, y: 0, overwrite: true }));
-        return;
+      // One step per card after the first: it slides up through the frame with
+      // its photo trailing inside it, while the card under it shrinks back,
+      // tilts and sinks. The scale lets the trailing photo still cover the card.
+      function buildStep(out, inc, i) {
+        const step = gsap.timeline({ data: { label: inc.name + ' slides over ' + out.name } });
+        step.fromTo(
+          inc.card,
+          { yPercent: 101, y: 0 },
+          { yPercent: 0, y: 0, duration: 1, ease: 'none', force3D: true },
+          0,
+        );
+        if (cfg.drift && inc.img) {
+          step.fromTo(
+            inc.img,
+            { yPercent: -cfg.drift, y: 0, scale: 1 + cfg.drift / 50 },
+            {
+              yPercent: 0,
+              y: 0,
+              scale: 1,
+              duration: 1,
+              ease: 'none',
+              force3D: true,
+            },
+            0,
+          );
+        }
+        step.fromTo(
+          out.clip,
+          { rotation: 0, yPercent: 0, y: 0, '--stk-c': 0 },
+          {
+            rotation: cfg.tilt,
+            yPercent: cfg.drop,
+            y: 0,
+            '--stk-c': 1,
+            duration: 1,
+            ease: 'none',
+            force3D: true,
+          },
+          0,
+        );
+        step.fromTo(
+          out.fig,
+          { scale: 1, rotation: 0 },
+          {
+            scale: cfg.zoom,
+            rotation: cfg.tilt,
+            duration: 1,
+            ease: 'none',
+            force3D: true,
+          },
+          0,
+        );
+        if (out.label)
+          step.fromTo(
+            out.label,
+            { opacity: 1 },
+            { opacity: 0, duration: LABEL_OUT, ease: 'none' },
+            0,
+          );
+        if (ticks[i])
+          step.fromTo(ticks[i], { '--stk-f': 0 }, { '--stk-f': 1, duration: 1, ease: 'none' }, 0);
+        return step;
       }
-      gsap.to(nums[prev], { yPercent: -100 * dir, y: 0, duration: COUNT_DUR, ease: 'annnimate', overwrite: true });
-      gsap.fromTo(nums[i], { yPercent: 100 * dir, y: 0 }, { yPercent: 0, y: 0, duration: COUNT_DUR, ease: 'annnimate', overwrite: true });
-    }
 
-    // A scroll plays the changes; a refresh at the same scroll position only
-    // sets them, so nothing plays without input.
-    function sync(self) {
-      const y = self.scroll();
-      const now = lastY === null || y === lastY;
-      lastY = y;
-      const pos = self.progress * (n - 1);
-      for (let i = 1; i < n; i++) setLabel(i, pos >= i - 1 + cfg.labelDelay, now);
-      if (lockTo >= 0) {
-        if (Math.round(pos) !== lockTo && performance.now() < lockUntil) return;
-        lockTo = -1;
+      function setLabel(i, up, now) {
+        const text = items[i].text;
+        if (!text || risen[i] === up) return;
+        risen[i] = up;
+        const yPercent = up ? 0 : LABEL_HIDE;
+        if (now) gsap.set(text, { yPercent: yPercent, y: 0, overwrite: true });
+        else
+          gsap.to(text, {
+            yPercent: yPercent,
+            y: 0,
+            duration: up ? LABEL_RISE_DUR : LABEL_DROP_DUR,
+            ease: 'annnimate',
+            overwrite: true,
+          });
       }
-      setActive(Math.round(pos), now);
-    }
 
-    function scrollToCard(i) {
-      const st = tl && tl.scrollTrigger;
-      if (!st || i < 0) return;
-      lockTo = i;
-      lockUntil = performance.now() + CLICK_LOCK * 1000;
-      setActive(i, false);
-      scrollToY(st.start + (st.end - st.start) * (i / (n - 1)));
-    }
-
-    // The track is one screen plus one step per card after the first, so the
-    // stage sticks exactly while the steps run, back to back.
-    function build() {
-      root.classList.remove('stk_is-static');
-      root.style.setProperty('--stk-n', n);
-      root.style.setProperty('--stk-step', cfg.stepHeight);
-      tl = gsap.timeline({
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: cfg.scrub || true, onUpdate: sync },
-      });
-      for (let i = 1; i < n; i++) tl.add(buildStep(items[i - 1], items[i], i), i - 1);
-      risen.length = 0;
-      active = -1;
-      lastY = null;
-      sync(tl.scrollTrigger);
-    }
-
-    function teardown() {
-      root.style.removeProperty('--stk-n');
-      root.style.removeProperty('--stk-step');
-      const rolled = nums.concat(items.map((c) => c.text).filter(Boolean));
-      gsap.killTweensOf(rolled);
-      gsap.set(rolled, { clearProps: 'transform' });
-      ticks.forEach((t) => t.removeAttribute('aria-current'));
-      tl = null;
-    }
-
-    function onVisibility() {
-      if (document.hidden) gsap.globalTimeline.pause();
-      else gsap.globalTimeline.resume();
-    }
-
-    apiRef.current = { scrollToCard: contextSafe(scrollToCard) };
-    document.addEventListener('visibilitychange', onVisibility);
-
-    // Reduced motion and disabled viewports get the plain list of cards.
-    const mm = gsap.matchMedia();
-    mm.add(Object.assign({
-      motion: '(prefers-reduced-motion: no-preference)',
-      reduce: '(prefers-reduced-motion: reduce)',
-    }, BREAKPOINTS), (ctx) => {
-      if (ctx.conditions.reduce || isDisabled(ctx.conditions)) {
-        root.classList.add('stk_is-static');
-        return undefined;
+      // The old number leaves the way the scroll is going and the new one
+      // follows it in; a change mid-roll carries on from where it is.
+      function setActive(i, now) {
+        if (i === active) return;
+        const prev = active;
+        const dir = i > prev ? 1 : -1;
+        active = i;
+        ticks.forEach((t, k) => {
+          if (k === i) t.setAttribute('aria-current', 'true');
+          else t.removeAttribute('aria-current');
+        });
+        if (!nums.length) return;
+        if (now || prev < 0) {
+          nums.forEach((d, k) =>
+            gsap.set(d, { yPercent: k === i ? 0 : 100, y: 0, overwrite: true }),
+          );
+          return;
+        }
+        gsap.to(nums[prev], {
+          yPercent: -100 * dir,
+          y: 0,
+          duration: COUNT_DUR,
+          ease: 'annnimate',
+          overwrite: true,
+        });
+        gsap.fromTo(
+          nums[i],
+          { yPercent: 100 * dir, y: 0 },
+          { yPercent: 0, y: 0, duration: COUNT_DUR, ease: 'annnimate', overwrite: true },
+        );
       }
-      build();
-      return teardown;
-    });
 
-    return () => {
-      apiRef.current = null;
-      document.removeEventListener('visibilitychange', onVisibility);
-      mm.revert();
-      root.classList.remove('stk_is-static');
-    };
-  }, {
-    scope: containerRef,
-    // className is here because a new className prop rewrites the root's class
-    // attribute and drops the stk_is-static flag the build manages
-    dependencies: [cards, stepHeight, scrub, tilt, zoom, drop, drift, labelDelay, disable, className, buildId],
-    revertOnUpdate: true,
-  });
+      // A scroll plays the changes; a refresh at the same scroll position only
+      // sets them, so nothing plays without input.
+      function sync(self) {
+        const y = self.scroll();
+        const now = lastY === null || y === lastY;
+        lastY = y;
+        const pos = self.progress * (n - 1);
+        for (let i = 1; i < n; i++) setLabel(i, pos >= i - 1 + cfg.labelDelay, now);
+        if (lockTo >= 0) {
+          if (Math.round(pos) !== lockTo && performance.now() < lockUntil) return;
+          lockTo = -1;
+        }
+        setActive(Math.round(pos), now);
+      }
+
+      function scrollToCard(i) {
+        const st = tl && tl.scrollTrigger;
+        if (!st || i < 0) return;
+        lockTo = i;
+        lockUntil = performance.now() + CLICK_LOCK * 1000;
+        setActive(i, false);
+        scrollToY(st.start + (st.end - st.start) * (i / (n - 1)));
+      }
+
+      // The track is one screen plus one step per card after the first, so the
+      // stage sticks exactly while the steps run, back to back.
+      function build() {
+        root.classList.remove('stk_is-static');
+        root.style.setProperty('--stk-n', n);
+        root.style.setProperty('--stk-step', cfg.stepHeight);
+        tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: cfg.scrub || true,
+            onUpdate: sync,
+          },
+        });
+        for (let i = 1; i < n; i++) tl.add(buildStep(items[i - 1], items[i], i), i - 1);
+        risen.length = 0;
+        active = -1;
+        lastY = null;
+        sync(tl.scrollTrigger);
+      }
+
+      function teardown() {
+        root.style.removeProperty('--stk-n');
+        root.style.removeProperty('--stk-step');
+        const rolled = nums.concat(items.map((c) => c.text).filter(Boolean));
+        gsap.killTweensOf(rolled);
+        gsap.set(rolled, { clearProps: 'transform' });
+        ticks.forEach((t) => t.removeAttribute('aria-current'));
+        tl = null;
+      }
+
+      function onVisibility() {
+        if (document.hidden) gsap.globalTimeline.pause();
+        else gsap.globalTimeline.resume();
+      }
+
+      apiRef.current = { scrollToCard: contextSafe(scrollToCard) };
+      document.addEventListener('visibilitychange', onVisibility);
+
+      // Reduced motion and disabled viewports get the plain list of cards.
+      const mm = gsap.matchMedia();
+      mm.add(
+        Object.assign(
+          {
+            motion: '(prefers-reduced-motion: no-preference)',
+            reduce: '(prefers-reduced-motion: reduce)',
+          },
+          BREAKPOINTS,
+        ),
+        (ctx) => {
+          if (ctx.conditions.reduce || isDisabled(ctx.conditions)) {
+            root.classList.add('stk_is-static');
+            return undefined;
+          }
+          build();
+          return teardown;
+        },
+      );
+
+      return () => {
+        apiRef.current = null;
+        document.removeEventListener('visibilitychange', onVisibility);
+        mm.revert();
+        root.classList.remove('stk_is-static');
+      };
+    },
+    {
+      scope: containerRef,
+      // className is here because a new className prop rewrites the root's class
+      // attribute and drops the stk_is-static flag the build manages
+      dependencies: [
+        cards,
+        stepHeight,
+        scrub,
+        tilt,
+        zoom,
+        drop,
+        drift,
+        labelDelay,
+        disable,
+        className,
+        buildId,
+      ],
+      revertOnUpdate: true,
+    },
+  );
 
   const handleTick = useCallback((i) => {
     if (apiRef.current) apiRef.current.scrollToCard(i);
@@ -352,34 +448,46 @@ const StackingCards = forwardRef(function StackingCards({
             {cards.map((card, i) => (
               <li
                 key={i}
-                ref={(el) => { cardRefs.current[i] = el; }}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
                 className="stk_card"
                 data-anm-stk-card
               >
                 <div
-                  ref={(el) => { clipRefs.current[i] = el; }}
+                  ref={(el) => {
+                    clipRefs.current[i] = el;
+                  }}
                   className="stk_clip"
                   data-anm-stk-clip
                 >
                   <figure
-                    ref={(el) => { figRefs.current[i] = el; }}
+                    ref={(el) => {
+                      figRefs.current[i] = el;
+                    }}
                     className="stk_fig"
                     data-anm-stk-fig
                   >
                     <img
-                      ref={(el) => { imgRefs.current[i] = el; }}
+                      ref={(el) => {
+                        imgRefs.current[i] = el;
+                      }}
                       className="stk_img"
                       src={card.src}
                       alt={card.alt}
                     />
                     {card.label ? (
                       <figcaption
-                        ref={(el) => { labelRefs.current[i] = el; }}
+                        ref={(el) => {
+                          labelRefs.current[i] = el;
+                        }}
                         className="stk_label"
                         data-anm-stk-label
                       >
                         <span
-                          ref={(el) => { textRefs.current[i] = el; }}
+                          ref={(el) => {
+                            textRefs.current[i] = el;
+                          }}
                           className="stk_label_text"
                         >
                           {card.label}
@@ -397,7 +505,14 @@ const StackingCards = forwardRef(function StackingCards({
                 <span className="stk_count" aria-hidden="true">
                   <span className="stk_num">
                     {cards.map((_, i) => (
-                      <span key={i} ref={(el) => { numRefs.current[i] = el; }}>{pad2(i + 1)}</span>
+                      <span
+                        key={i}
+                        ref={(el) => {
+                          numRefs.current[i] = el;
+                        }}
+                      >
+                        {pad2(i + 1)}
+                      </span>
                     ))}
                   </span>
                   <span className="stk_total">{'/ ' + pad2(cards.length)}</span>
@@ -406,7 +521,9 @@ const StackingCards = forwardRef(function StackingCards({
                   {cards.map((card, i) => (
                     <button
                       key={i}
-                      ref={(el) => { tickRefs.current[i] = el; }}
+                      ref={(el) => {
+                        tickRefs.current[i] = el;
+                      }}
                       type="button"
                       className="stk_tick"
                       aria-label={nameOf(card)}

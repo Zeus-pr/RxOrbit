@@ -36,12 +36,12 @@
 }
 
 /* Words type - default spacing */
-[data-anm-scroll-text-reveal][data-anm-type="words"] .split-word {
+[data-anm-scroll-text-reveal][data-anm-type='words'] .split-word {
   /* Animation handled by JS */
 }
 
 /* Characters type - tighter control */
-[data-anm-scroll-text-reveal][data-anm-type="chars"] .split-char {
+[data-anm-scroll-text-reveal][data-anm-type='chars'] .split-char {
   /* Animation handled by JS */
 }
 
@@ -75,7 +75,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-[data-anm-markers="true"] {
+[data-anm-markers='true'] {
   /* Visual indicator when markers are enabled */
   outline: 1px dashed rgba(164, 251, 129, 0.5);
   outline-offset: 4px;
