@@ -51,8 +51,8 @@ describe.skipIf(!OWNER || !APP)('masters + import (real API)', () => {
       .get(`/v1/territories?limit=2&sort=code&cursor=${encodeURIComponent(p1.body.nextCursor)}`)
       .set(as('sysadmin'));
     expect(p2.body.items[0].code >= p1.body.items[1].code).toBe(true);
-    const hq = await http().get('/v1/territories?level=headquarter&q=hq1').set(as('sysadmin'));
-    expect(hq.body.items.map((t: { code: string }) => t.code)).toContain('HQ-1');
+    const hq = await http().get('/v1/territories?level=headquarter&q=demo-hq').set(as('sysadmin'));
+    expect(hq.body.items.map((t: { code: string }) => t.code)).toContain('DEMO-HQ');
     const bad = await http().get('/v1/territories?sort=path').set(as('sysadmin'));
     expect(bad.status).toBe(422);
     const sub = await http().get(`/v1/territories?ancestorId=${T.area}`).set(as('sysadmin'));
@@ -145,7 +145,7 @@ describe.skipIf(!OWNER || !APP)('masters + import (real API)', () => {
     const hq = await http()
       .post('/v1/product-hq-mappings/import')
       .set(as('sysadmin'))
-      .send({ dryRun: false, rows: [{ hq_code: 'HQ-1', division_code: div }] });
+      .send({ dryRun: false, rows: [{ hq_code: 'DEMO-HQ', division_code: div }] });
     expect(hq.body.totals.created).toBe(1);
     const mapped = await http().get(`/v1/products?territoryId=${T.hq}&q=P${RUN}`).set(as('bm'));
     expect(mapped.body.items).toHaveLength(2);
@@ -156,7 +156,7 @@ describe.skipIf(!OWNER || !APP)('masters + import (real API)', () => {
     const rows = [
       {
         name: `Dr. Import ${RUN}`,
-        territory_code: 'kol-n-hq1',
+        territory_code: 'DEMO-HQ',
         specialty_code: 'GP',
         category_code: 'a',
         registration_no: reg,
@@ -164,7 +164,7 @@ describe.skipIf(!OWNER || !APP)('masters + import (real API)', () => {
         lat: '22.57',
         lng: '88.36',
       },
-      { name: `Import ${RUN}`, territory_code: 'HQ-1', pincode: '700001' }, // name w/o Dr. + pincode in file
+      { name: `Import ${RUN}`, territory_code: 'DEMO-HQ', pincode: '700001' }, // name w/o Dr. + pincode in file
     ];
     const forbidden = await http().post('/v1/doctors/import').set(as('bm')).send({ rows });
     expect(forbidden.status).toBe(403);
@@ -179,7 +179,7 @@ describe.skipIf(!OWNER || !APP)('masters + import (real API)', () => {
       .post('/v1/doctors/import')
       .set(as('director'))
       .send({
-        rows: [{ name: 'Someone', territory_code: 'HQ-1', registration_no: reg.toLowerCase() }],
+        rows: [{ name: 'Someone', territory_code: 'DEMO-HQ', registration_no: reg.toLowerCase() }],
       });
     expect(dup.body.results[0]).toMatchObject({
       status: 'duplicate',

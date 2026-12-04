@@ -38,13 +38,13 @@ async function workbook(file: string) {
     ]);
     for (const r of rows) ws.addRow(r);
   };
-  add('SHYAMBAZAR HQ_SFC FORMAT', 'RIYAA BM', 'SHYAMBAZAR', [
-    [1, 'SHYAMBAZAR ', 'SHYAMBAZAR', '0', '0', 0, 0, 'BIKE', 'HQ'],
-    [2, 'SHYAMBAZAR', 'NORTHVILLE', '30 KM', '60 KM', 88.05, { formula: 'F5*2' }, 'BIKE', 'EX HQ'],
-    [3, 'SHYAMBAZAR', 'MIDTOWN', '10 KM', '20 KM', 29.5, 59, 'BIKE', 'EX/ OS'],
+  add('NORTH POST HQ_SFC FORMAT', 'DEMOO BM', 'HEADQUARTERS ONE', [
+    [1, 'NORTH POST ', 'NORTH POST', '0', '0', 0, 0, 'BIKE', 'HQ'],
+    [2, 'NORTH POST', 'NORTHVILLE', '30 KM', '60 KM', 88.05, { formula: 'F5*2' }, 'BIKE', 'EX HQ'],
+    [3, 'NORTH POST', 'MIDTOWN', '10 KM', '20 KM', 29.5, 59, 'BIKE', 'EX/ OS'],
     [
       4,
-      'SHYAMBAZAR',
+      'NORTH POST',
       'BIGCITY',
       '102KM',
       '204 KM',
@@ -104,11 +104,11 @@ describe('SFC import helpers', () => {
       const f = join(dir, 'sfc.xlsx');
       await workbook(f);
       const [s] = await parseSfcWorkbook(f);
-      expect(s!.bmName).toBe('RIYAA BM');
-      expect(s!.hqText).toBe('SHYAMBAZAR');
+      expect(s!.bmName).toBe('DEMOO BM');
+      expect(s!.hqText).toBe('HEADQUARTERS ONE');
       expect(s!.rows).toHaveLength(3);
       expect(s!.skippedEmpty).toBe(2);
-      expect(s!.rows[0]!.fromPlace).toBe('SHYAMBAZAR');
+      expect(s!.rows[0]!.fromPlace).toBe('NORTH POST');
       expect(s!.rows[2]).toMatchObject({
         oneWayKm: 102,
         actualFare: true,
@@ -175,7 +175,7 @@ describe.skipIf(!OWNER || !APP)('import-sfc script (real DB)', () => {
   it('dry run writes nothing and reports the unmatched sheet', async () => {
     const r = run();
     expect(r.out).toContain('DRY RUN');
-    expect(r.out).toContain('Riya BM');
+    expect(r.out).toContain('Demo BM');
     expect(r.out).toMatch(/NOWHERE.*SKIPPED unmatched/);
     expect(r.code).toBe(2);
     expect(await count()).toBe(0);

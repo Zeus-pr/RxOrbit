@@ -70,7 +70,7 @@ await db.transaction(async (tx) => {
       id: T.hq,
       parentId: T.area,
       level: 'headquarter',
-      code: 'HQ-1',
+      code: 'DEMO-HQ',
       name: 'Headquarters One',
       path: `${T.national}.${T.zone}.${T.region}.${T.area}.${T.hq}`,
       centroid: null,
@@ -167,7 +167,7 @@ await db.transaction(async (tx) => {
     {
       id: U.rep,
       email: 'bm@example.com',
-      name: 'Riya BM',
+      name: 'Demo BM',
       code: 'BM001',
       role: 0,
       terr: T.hq,
