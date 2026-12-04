@@ -18,13 +18,6 @@
   font-family: var(--font-google-sans), 'Google Sans', sans-serif;
 }
 
-.gate .aurora-container {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 .gate-panel {
   position: relative;
   z-index: 1;

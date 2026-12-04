@@ -1,6 +1,6 @@
 'use client';
 
-import Aurora from './Aurora';
+import { VantaTrunk } from './vanta-trunk';
 import './gate.css';
 
 export function Wordmark() {
@@ -17,13 +17,7 @@ export function Wordmark() {
 export function AuthScene({ children }: { children: React.ReactNode }) {
   return (
     <main className="gate">
-      <Aurora
-        className="gate-bg"
-        colorStops={['#9A4332', '#5c2a22', '#f4f1ea']}
-        amplitude={0.8}
-        blend={0.55}
-        speed={0.6}
-      />
+      <VantaTrunk />
       <div className="gate-panel">{children}</div>
     </main>
   );

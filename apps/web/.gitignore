@@ -4,6 +4,7 @@ test-results/
 playwright-report/
 next-env.d.ts
 *.tsbuildinfo
-public/vendor/
+public/vendor/*
+!public/vendor/p5.min.js
 .next-real/
 .next-local-prod-cutover/
