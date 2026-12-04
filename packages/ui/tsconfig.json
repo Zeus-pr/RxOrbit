@@ -1,0 +1,5 @@
+{
+  "extends": "@rxorbit/config/tsconfig/nextjs.json",
+  "compilerOptions": { "baseUrl": ".", "paths": { "@rxorbit/ui/*": ["./src/*"] } },
+  "include": ["src"]
+}

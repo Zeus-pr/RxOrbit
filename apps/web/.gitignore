@@ -1,0 +1,9 @@
+.next/
+node_modules/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo
+public/vendor/
+.next-real/
+.next-local-prod-cutover/

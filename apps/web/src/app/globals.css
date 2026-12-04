@@ -1,0 +1,299 @@
+@import '@rxorbit/ui/globals.css';
+@source '../../../../packages/ui/src';
+
+/* ---- No rubber-band on the page itself (macOS/iOS Safari, Chrome). In the app shell only <main>
+   scrolls (app-shell.tsx); header and sidebar sit outside the scroller and never move. ---- */
+html,
+body {
+  overscroll-behavior: none;
+}
+.af-scroll {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---- Splash (#2): state is decided before first paint by the inline script in layout.tsx ---- */
+.af-splash-overlay {
+  display: none;
+}
+html.af-splash .af-splash-overlay {
+  display: block;
+}
+html.af-splash .af-page {
+  opacity: 0;
+  /* Failsafe without JS: if the splash never exits (script error, chunk load failure), show the page after 4s. */
+  animation: af-splash-failsafe 0s linear 4s forwards;
+}
+/* The splash is decoration only: it never takes clicks. */
+.af-splash-overlay {
+  pointer-events: none;
+}
+html.af-splash .af-splash-overlay {
+  animation: af-splash-failsafe-hide 0s linear 4s forwards;
+}
+@keyframes af-splash-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes af-splash-failsafe-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html.af-splash [data-af-header-logo] {
+  opacity: 0;
+}
+
+/* List / row enter: 4px rise + fade, staggered by --i (capped so long pages don't drag). */
+@keyframes af-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.af-enter {
+  animation: af-enter 200ms var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 12) * 18ms);
+}
+/* Not started while the splash is up; runs fresh when the page is revealed. */
+.af-splash .af-enter {
+  animation: none;
+}
+/* Route enter (client navigations only): 6px rise + fade, opacity/transform only. */
+@keyframes af-route {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.af-route {
+  animation: af-route 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Wider stagger for short form sequences (sign-in). */
+.af-enter-form {
+  animation-duration: 260ms;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Inline messages: opacity only, no shake. */
+@keyframes af-fade {
+  from {
+    opacity: 0;
+  }
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.master-record[open] {
+  display: flex;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .place-bar {
+    transition: width 280ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  html:active-view-transition-type(forward)::view-transition-old(place-list) {
+    animation: 280ms cubic-bezier(0.2, 0, 0, 1) both place-leave-back;
+  }
+  html:active-view-transition-type(forward)::view-transition-new(place-list) {
+    animation: 280ms cubic-bezier(0.2, 0, 0, 1) both place-enter-forward;
+  }
+  html:active-view-transition-type(back)::view-transition-old(place-list) {
+    animation: 280ms cubic-bezier(0.2, 0, 0, 1) both place-leave-forward;
+  }
+  html:active-view-transition-type(back)::view-transition-new(place-list) {
+    animation: 280ms cubic-bezier(0.2, 0, 0, 1) both place-enter-back;
+  }
+}
+@keyframes place-leave-back {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+@keyframes place-enter-forward {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes place-leave-forward {
+  to {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+@keyframes place-enter-back {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes af-liquid {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.af-liquid {
+  animation: af-liquid 1.8s linear infinite;
+}
+
+/* ARIBOT docked chat — Magic UI dots + teal-tinted composer */
+.aribot-chat {
+  height: 100%;
+  --composer-bg: rgb(255 255 255 / 0.92);
+  --composer-radius: 1.35rem;
+  --composer-padding: 10px;
+}
+.aribot-chat .aui-thread-root {
+  background: transparent;
+  height: 100%;
+  min-height: 0;
+}
+.aribot-chat [data-slot='aui_thread-viewport'] {
+  min-height: 0;
+}
+.aribot-chat .aui-thread-composer-dock {
+  overflow: visible;
+}
+.aribot-chat [data-slot='aui_composer-shell'] {
+  background: rgb(255 255 255 / 0.96);
+  backdrop-filter: blur(10px);
+}
+.aribot-chat .aui-composer-input {
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+}
+.aribot-chat .aui-composer-input::placeholder {
+  color: rgb(15 23 42 / 0.38);
+}
+.aribot-chat .aui-user-message-content {
+  background: linear-gradient(180deg, #e7f8f5 0%, #d9f3ef 100%);
+  border: 1px solid rgb(20 184 166 / 0.18);
+  border-radius: 1.2rem 1.2rem 0.35rem 1.2rem;
+  padding: 0.7rem 1rem;
+}
+.aribot-chat [data-slot='aui_assistant-message-content'] {
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+.aribot-chat [data-slot='aui_assistant-message-footer'] {
+  opacity: 0.65;
+}
+.aribot-chat .aui-thread-viewport-footer {
+  background: transparent;
+}
+.aribot-chat .aui-composer-send {
+  background: #14b8a6;
+  color: white;
+}
+.aribot-chat .aui-composer-send:hover {
+  background: #0f9f8f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-enter,
+  .af-route,
+  .af-fade,
+  .af-liquid {
+    animation: none;
+  }
+  ::view-transition-group(place-list),
+  ::view-transition-old(place-list),
+  ::view-transition-new(place-list) {
+    animation: none;
+  }
+}
+
+/* DCR drafts: a report expands from / collapses into its card. Clipped only while moving. */
+.af-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    opacity 200ms var(--ease-out);
+}
+.af-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.af-reveal > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.af-reveal[data-settled] > * {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-reveal {
+    transition: none;
+  }
+}
+
+.org-place summary {
+  list-style: none;
+  cursor: pointer;
+}
+.org-place summary::-webkit-details-marker {
+  display: none;
+}
+.org-place summary::before {
+  content: '';
+  inline-size: 0.4em;
+  block-size: 0.4em;
+  flex-shrink: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+}
+.org-place details[open] > summary::before {
+  rotate: 45deg;
+}
+.org-place details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.org-place details:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .org-place summary::before {
+    transition: rotate 0.2s;
+  }
+  .org-place details::details-content {
+    transition:
+      block-size 0.2s ease-in-out,
+      content-visibility 0.2s ease-in-out,
+      display 0.2s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* The platform arrow is painted on the text baseline, so a fixed height leaves it low.
+   One centered chevron for every native menu. */
+.react-flow__attribution {
+  display: none;
+}
+
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b919a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-inline-end: 2.25rem;
+}

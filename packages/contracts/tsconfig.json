@@ -1,0 +1,1 @@
+{ "extends": "@rxorbit/config/tsconfig/library.json", "include": ["src", "test", "*.ts"] }

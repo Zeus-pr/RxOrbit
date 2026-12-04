@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@rxorbit/ui/components",
+    "utils": "@rxorbit/ui/lib/utils",
+    "hooks": "@rxorbit/ui/hooks",
+    "lib": "@rxorbit/ui/lib",
+    "ui": "@rxorbit/ui/components"
+  }
+}
