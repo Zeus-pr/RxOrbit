@@ -1,0 +1,29 @@
+# RxOrbit
+
+> Field force software for pharmaceutical companies.
+
+Canonical: https://rxorbit.services
+
+₹29,999 once. Then ₹3,999 a month.
+HRMS is ₹1,499 a month, only with Field force.
+A company is added after you write to RxOrbit.
+The note is not open yet.
+
+## Pages
+
+- [Home](https://rxorbit.services/): Field force software for pharmaceutical companies.
+- [Field force](https://rxorbit.services/field-force/): The day, from the tour plan to the approval.
+- [HRMS](https://rxorbit.services/hrms/): The HR desk for the same company.
+- [Price](https://rxorbit.services/pricing/): ₹29,999 once, then ₹3,999 a month. Add HRMS ₹1,499 a month.
+- [Write to RxOrbit](https://rxorbit.services/contact/): The note is not open yet.
+- [Privacy](https://rxorbit.services/privacy/)
+- [Terms](https://rxorbit.services/terms/)
+- [Security](https://rxorbit.services/security/)
+
+## Field force
+
+Tour plan, call, punch, claim. Doctors, chemists, stockists, territories, SFC fares, coverage, sales, reports, exceptions, team and approvals, DCR unlocks, audit log, invites. The phone app is part of Field force.
+
+## HRMS
+
+People, attendance settings, leave, salary structure, appointment letter, org chart. No recruitment, training catalogue, or biometric terminal.
